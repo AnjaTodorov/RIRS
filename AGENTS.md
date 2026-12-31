@@ -13,6 +13,7 @@ npm workspaces: `backend` (Express 5, TypeScript, Prisma, Supabase), `frontend` 
 | Lint | `npm run lint` |
 | Testi (vse) | `npm test` |
 | Testi backend / frontend | `npm test -w backend` / `npm test -w frontend` |
+| E2E testi (potrebujejo Docker) | `npm run supabase -- start`, nato `npm run test:e2e` |
 | Gradnja in preverjanje tipov | `npm run build` |
 
 Zagon potrebuje `.env` v korenu (vzorec `.env.example`). Datoteke `.env` ne beri; če manjka, povej uporabniku.
@@ -33,6 +34,7 @@ testov ne briši in pravil linterja ne izklapljaj, da bi šlo skozi.
 - `backend/src/viewings.ts` – termini, zahteve za ogled, zaključek oglasa
 - `backend/prisma/` – shema in SQL migracije
 - `backend/tests/` – `*.test.ts` (brez baze), `mvp.*.ts` (prava baza)
+- `e2e/`, `playwright.config.ts` – E2E testi v brskalniku proti lokalnemu Supabase (`supabase/config.jsonc`, ADR 0008)
 - `mcp-server/src/` – `server.ts` (orodja in vir), `api.ts` (prijava in klici API); glej `mcp-server/README.md`.
   Ob spremembi API poti, ki jih kliče, posodobi tudi njega.
 - `frontend/src/` – `App.tsx` (poti), `Listings.tsx`, `Viewings.tsx`, `Dashboard.tsx`, `session.tsx`

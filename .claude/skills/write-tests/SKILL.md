@@ -1,12 +1,12 @@
 ---
 name: write-tests
-description: Use when writing or extending tests in Domora, for backend API endpoints (node:test) or frontend React components (Vitest and Testing Library).
+description: Use when writing or extending tests in Domora, for backend API endpoints (node:test) or frontend React components (Vitest and Testing Library), or E2E browser flows (Playwright).
 ---
 
 # Pisanje testov
 
 Ime testa se začne z oznako zgodbe ali funkcionalnosti: `"US-16 confirms only one request"`.
-Testi ne smejo klicati prave baze, Supabase ali omrežja.
+Testi ne smejo klicati prave baze, Supabase ali omrežja. Izjema so E2E testi, ki uporabljajo lokalni Supabase.
 
 ## Backend (`backend/tests/<modul>.test.ts`)
 
@@ -35,3 +35,16 @@ Vzorec: `frontend/src/Viewings.test.tsx`.
 - Preveri klic `request` (pot, metoda) in kar vidi uporabnik.
 
 Zagon: `npm test -w frontend`
+
+## E2E (`e2e/<tok>.spec.ts`)
+
+Vzorec: `e2e/viewing.spec.ts`. Samo za tok z več povezanimi koraki; posamezno pravilo preveri na nižji ravni.
+
+- Predpogoje ustvari s `createUser()` in `createListing()` iz `e2e/helpers.ts`; tok, ki ga test preverja, izvedi prek vmesnika.
+- Imena naredi enolična z `unique()`. Testi tečejo vzporedno in baze med zagoni ne praznimo.
+- Vlogo zamenjaj z `logout()` in `login()` na isti strani; drugi konteksti nimajo videoposnetka.
+- Po shranjevanju počakaj na sporočilo ali nov URL, šele nato zapusti stran.
+- Končni rezultat preveri po osvežitvi ali z drugo vlogo.
+- Naslova baze v `e2e/env.ts` ne nadomeščaj s spremenljivko okolja.
+
+Zagon: `npm run supabase -- start`, nato `npm run test:e2e`

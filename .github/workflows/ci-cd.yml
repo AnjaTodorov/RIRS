@@ -56,6 +56,63 @@ jobs:
           path: |
             backend/coverage
             frontend/coverage
+
+  # Pull requests only, so deploy (push) must not list it in needs.
+  e2e:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write # result comment
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:generate -w backend
+      - run: npx playwright install --with-deps chromium
+      - run: npm run supabase -- start
+      - name: Run E2E tests
+        id: tests
+        shell: bash # enables pipefail, so tee does not hide a failed test
+        env:
+          NO_COLOR: 1
+        run: npm run test:e2e 2>&1 | tee e2e-output.txt
+      - uses: actions/upload-artifact@v4
+        id: videos
+        if: failure() && steps.tests.outcome == 'failure'
+        with:
+          name: e2e-videos
+          path: test-results
+          if-no-files-found: ignore # the servers may fail before any test runs
+      - name: Comment results on the PR
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          OUTCOME: ${{ steps.tests.outcome }}
+          VIDEOS: ${{ steps.videos.outputs.artifact-url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            if [ "$OUTCOME" = success ]; then echo "## ✅ E2E testi so uspeli"; else echo "## ❌ E2E testi niso uspeli"; fi
+            echo
+            echo "Commit $SHA · [zagon]($RUN_URL)"
+            if [ -n "$VIDEOS" ]; then echo; echo "🎥 **[Videoposnetki neuspelih testov]($VIDEOS)** (artefakt \`e2e-videos\`)"; fi
+            if [ -f e2e-output.txt ]; then
+              echo
+              echo '```text'
+              grep -v '^\[WebServer\]' e2e-output.txt | tail -c 50000
+              echo '```'
+            fi
+          } > comment.md
+          gh pr comment "$PR" --body-file comment.md
+
   deploy:
     needs: [lint, build, test]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'

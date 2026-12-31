@@ -11,7 +11,8 @@ Workflow `.github/workflows/ci-cd.yml` se sproži ob PR v `main` in ob pushu na 
 1. **lint**: ESLint (`eslint.config.mjs`) za frontend in backend. Napake ustavijo cevovod.
 2. **build**: `npm ci` (npm cache), `prisma generate`, gradnja frontenda in backenda. `dist/` obeh se shrani kot artefakt.
 3. **test**: vitest (frontend) in `node --test` (backend) s pokritostjo. Poročilo je artefakt `coverage`.
-4. **deploy**: samo ob pushu na `main` in po uspešnih `lint`, `build`, `test`. Okolje `production`. Frontend (artefakt iz `build`) gre na Vercel, backend na Render prek deploy hooka.
+4. **e2e**: samo ob PR. Pet Playwright testov (`e2e/`) proti lokalnemu Supabase v Dockerju. Izpis se doda kot komentar k PR; ob padcu se videoposnetki shranijo kot artefakt `e2e-videos`, povezava do njega pa je v komentarju.
+5. **deploy**: samo ob pushu na `main` in po uspešnih `lint`, `build`, `test`. Okolje `production`. Frontend (artefakt iz `build`) gre na Vercel, backend na Render prek deploy hooka.
 
 Zaščita veje `main` zahteva uspešne `lint`, `build` in `test`.
 
@@ -152,6 +153,21 @@ oglaševalca, administratorja in interesenta. Zažene lasten frontend na prostih
 vratih in ne ustavlja obstoječega razvojnega strežnika. Na Windows uporablja
 nameščeni Microsoft Edge; na drugih sistemih pred prvo uporabo izvedi
 `npx playwright install chromium`. Posnetki so v prezrti mapi `test-results/`.
+
+### E2E testi
+
+Testi v `e2e/` pokrijejo obiskovalca, iskalca, oglaševalca in administratorja. Tečejo proti
+lokalnemu Supabase ([ADR 0008](docs/adr/0008-lokalni-supabase-za-e2e.md)), ne proti bazi iz `.env`.
+Potreben je Docker.
+
+```bash
+npx playwright install chromium   # enkrat
+npm run supabase -- start
+npm run test:e2e
+npm run supabase -- stop
+```
+
+Videoposnetki neuspelih testov so v `test-results/`.
 
 ## Preizkus celotnega MVP
 

@@ -11,6 +11,7 @@ Zapisi pojasnjujejo odločitve iz [arhitekturne zasnove](../04-arhitektura-in-te
 | [0005](0005-supabase-auth.md) | Supabase Auth in strežniško preverjanje dovoljenj |
 | [0006](0006-supabase-storage.md) | Zasebna shramba fotografij Supabase Storage |
 | [0007](0007-docker-compose.md) | Docker Compose za lokalni razvoj |
+| [0008](0008-lokalni-supabase-za-e2e.md) | Lokalni Supabase za E2E teste |
 
 ## Dodajanje in spreminjanje odločitev
 
